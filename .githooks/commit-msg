@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Enforces Conventional Commits as defined in AGENTS.md, for humans and agents alike.
+// Installed by `npm install` (the "prepare" script sets core.hooksPath to .githooks).
+// Keep TYPES and SCOPES in sync with the "Git & PR conventions" section of AGENTS.md.
+import { readFileSync } from 'node:fs';
+
+const TYPES = ['feat', 'fix', 'refactor', 'test', 'docs', 'chore'];
+const SCOPES = ['packages', 'booking', 'marketing', 'config', 'agents'];
+const MAX_HEADER = 72;
+
+const raw = readFileSync(process.argv[2], 'utf8');
+const lines = raw.split('\n').filter((l) => !l.startsWith('#'));
+const header = (lines[0] ?? '').trim();
+
+// Let git's own generated messages through.
+if (/^(Merge|Revert|fixup!|squash!|amend!) /.test(header)) process.exit(0);
+
+const problems = [];
+const m = header.match(/^(\w+)\(([\w-]+)\)(!)?: (.+)$/);
+if (!m) {
+  problems.push('header must look like "type(scope): summary"');
+} else {
+  const [, type, scope, , summary] = m;
+  if (!TYPES.includes(type)) problems.push(`type "${type}" not allowed (use ${TYPES.join(', ')})`);
+  if (!SCOPES.includes(scope)) problems.push(`scope "${scope}" not allowed (use ${SCOPES.join(', ')})`);
+  if (!/^[a-z0-9]/.test(summary)) problems.push('summary must start with a lowercase letter or digit');
+  if (summary.endsWith('.')) problems.push('summary must not end with a period');
+  if (/^(added|adds|adding|fixed|fixes|fixing|updated|updates|updating|removed|removes|removing|changed|changes|changing)\b/i.test(summary))
+    problems.push('summary must use the imperative mood ("add", not "added"/"adds")');
+}
+if (header.length > MAX_HEADER) problems.push(`header is ${header.length} chars (max ${MAX_HEADER})`);
+if (lines.length > 1 && lines[1].trim() !== '') problems.push('leave a blank line between the header and the body');
+
+if (problems.length) {
+  console.error(`\n✖ Commit message rejected: "${header}"`);
+  for (const p of problems) console.error(`  - ${p}`);
+  console.error('\n  Example: feat(booking): add departure date validation (B4)\n');
+  process.exit(1);
+}

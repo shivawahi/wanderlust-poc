@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks commits directly on the default branch (AGENTS.md: "Never commit directly to main").
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+case "$branch" in
+  main|master)
+    echo "" >&2
+    echo "✖ Direct commits to '$branch' are blocked." >&2
+    echo "  Create a branch first: git switch -c feat/<short-summary>" >&2
+    echo "" >&2
+    exit 1
+    ;;
+esac
+exit 0
