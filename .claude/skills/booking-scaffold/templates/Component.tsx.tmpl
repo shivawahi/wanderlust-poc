@@ -1,0 +1,17 @@
+import { useId } from 'react';
+import styles from './__NAME__.module.css';
+
+interface __NAME__Props {
+  // TODO(booking-scaffold): replace with props built from src/types/travel.ts
+  title?: string;
+}
+
+export function __NAME__({ title = '__TITLE__' }: __NAME__Props) {
+  const headingId = useId();
+  return (
+    <section className={styles.root} aria-labelledby={headingId}>
+      <h2 id={headingId}>{title}</h2>
+      {/* TODO(booking-scaffold): implement, applying booking-rules.md */}
+    </section>
+  );
+}

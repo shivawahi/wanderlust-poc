@@ -1,0 +1,12 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { __NAME__ } from './__NAME__';
+
+describe('__NAME__', () => {
+  it('renders its heading', () => {
+    render(<__NAME__ />);
+    expect(screen.getByRole('heading', { name: '__TITLE__' })).toBeInTheDocument();
+  });
+
+  // TODO(booking-scaffold): one test per booking rule this component shows to the user
+});
